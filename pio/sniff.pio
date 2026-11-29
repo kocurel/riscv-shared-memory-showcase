@@ -1,0 +1,30 @@
+; Copyright (c) 2026 Emilia Kozioł. All rights reserved.
+
+.program sniff
+
+; Samples SPI Mode 0 (CPOL=0, CPHA=0) on rising SCK edges while CS is low.
+; Pin mapping:
+;   jmp_pin  -> CS   (PIO_0)
+;   in_base  -> SCK  (PIO_1), MOSI (PIO_2), MISO (PIO_3)
+; Autopush threshold: 16 bits (1 byte MOSI + 1 byte MISO interleaved bit-by-bit)
+
+reset:
+    mov isr, null           ; Clear ISR and reset shift bit counter
+wait_cs_0:
+    jmp pin wait_cs_0       ; Wait until CS goes low (active)
+
+.wrap_target
+wait_sck_1:
+    jmp pin reset           ; Abort immediately if CS goes high mid-frame
+    mov osr, pins           ; Latch SCK, MOSI, and MISO in one cycle
+    out x, 1                ; Shift SCK (bit 0) into X
+    jmp !x wait_sck_1       ; Loop while SCK == 0
+
+    in osr, 2               ; Rising edge detected: shift MOSI & MISO into ISR
+
+wait_sck_0:
+    jmp pin reset           ; Abort immediately if CS goes high
+    mov osr, pins           ; Sample SCK
+    out x, 1                ; Shift SCK into X
+    jmp x--, wait_sck_0     ; PIO "while (x != 0)": loop while SCK == 1
+.wrap

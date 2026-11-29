@@ -90,6 +90,8 @@ Real-time parallel `MOSI:MISO` capture of frames transmitted by all four RISC-V 
 │   └── gpio.hpp         # Compile-time C++20 GPIO driver
 ├── verilog
 │   └── arbiter.v        # Non-preemptive round-robin CPLD bus arbiter
+├── pio
+│   └── sniff.pio        # RP2040 PIO SPI sniffer state machine
 ├── hardware
 │   ├── 3d-bottom.png        # 3D render (bottom)
 │   ├── 3d-top.png           # 3D render (top)
