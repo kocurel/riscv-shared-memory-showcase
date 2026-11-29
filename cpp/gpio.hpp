@@ -3,7 +3,7 @@
 // Compile-time GPIO driver for CH32V003.
 //
 // Calculates register masks at compile time and uses BSHR for atomic
-// pin set/reset operations without runtime overhead.\
+// pin set/reset operations without runtime overhead.
 // 
 // Example usage:
 // constexpr gpio::PinSettings led{.index = 1, .port = gpio::Port::A,
