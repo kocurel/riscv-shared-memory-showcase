@@ -8,14 +8,35 @@ integrity-verified SPI memory bus.
 It contains selected hardware files, RTL, C++20 modules, and bus verification captures.
 Full firmware and HIL test suite will be published after the defense.
 
----
+## Project Overview
 
-## System Architecture
+The main goal of this project was to design and verify shared-memory firmware for a microcontroller.
+Emulating shared memory in firmware makes it possible to enforce data framing and verify integrity on the fly using a checksum or a MAC signature.
 
-* **Compute Nodes (4x WCH CH32V003):** Independent RISC-V microcontrollers executing a non-recursive backtracking k-coloring solver over a shared problem state.
-* **Bus Arbiter (Microchip ATF1508ASV CPLD):** Synthesizable non-preemptive round-robin arbiter managing shared SPI bus access with one-hot state self-healing.
-* **Memory Controller (WCH CH32V203):** Custom SPI slave controller handling shared SRAM access, frame authentication, and integrity verification.
-* **HIL & Bus Verification (RP2040 + PulseView):** Dedicated RP2040 PIO hardware sniffer streaming parallel `MOSI:MISO` captures at 2 Mbps alongside logic analyzer verification.
+### Compute & Memory Architecture
+* **Memory Controller (`WCH CH32V203`):** Chosen for its low unit cost, 144 MHz system clock,
+and RISC-V architecture, handling shared SRAM emulation and frame integrity verification.
+* **Compute Agents (`4x WCH CH32V003`):** Used to generate realistic multi-master bus load
+and solve a distributed graph k-coloring workload. The CH32V003 shares the same core peripheral
+and register design with its larger sibling, the CH32V203, allowing low-level drivers to be reused across both targets.
+
+### Hardware-in-the-Loop (HIL) & Fault-Injection Platform
+* **Bus Interconnect & Fault Injection (`Microchip ATF1508ASV CPLD`):** Acts as the central interconnect
+and bus arbiter between all microcontrollers. Routing the bus through a CPLD enables safe hardware fault
+injection by directly manipulating SPI bit states on the fly.
+* **High-Speed Sniffing (`Raspberry Pi RP2040`):** Uses the RP2040 PIO peripheral for deterministic, high-frequency
+sampling of the SPI lines, streaming captured traffic to the host PC over UART and coordinating fault-injection triggers.
+* **Domain Separation (`WCH CH342F`):** Both the CH32V203 memory controller (DUT) and the RP2040 sniffer connect to the host
+PC via independent hardware-flow-controlled UART channels through a dual-channel CH342F USB-UART bridge.
+This separation allows direct, real-time comparison between expected memory telemetry and raw bus captures during fault-injection runs.
+
+### Custom 4-Layer PCB
+The hardware is integrated on a custom 4-layer PCB featuring dedicated debug and programming interfaces:
+* **8-Channel Logic Analyzer header** for physical-layer timing verification
+* **JTAG interface** for programming the ATF1508ASV CPLD
+* **SWD + UART interface** for the RP2040
+* **Multiplexed WCH-LinkE interface** capable of flashing all five CH32 microcontrollers with programmable target switching controlled by the RP2040
+* **Dual-channel USB-UART (`CH342F`)** providing isolated telemetry links to both the CH32V203 and the RP2040
 
 ---
 
@@ -34,12 +55,12 @@ Full firmware and HIL test suite will be published after the defense.
 ### Physical Layer & Framing (`PulseView` @ 24 MHz)
 Captured SPI transaction showing command header (`0x18`), payload length (`0x0E`), ASCII payload (`"Hello there!"`), and a 32-bit integrity tag (`2A 2F F4 7D`):
 
-![PulseView SPI Frame](debugging/pulseview-spi-frame.png)
+![PulseView SPI Frame](spi-frame/pulseview-spi-frame.png)
 
 ### SPI Bus Sniffer (`RP2040` PIO @ 2 Mbps)
 Real-time parallel `MOSI:MISO` capture of frames transmitted by all four RISC-V agents over the shared SPI bus, each authenticated with a 32-bit HalfSipHash MAC:
 
-![RP2040 Sniffer Logs](debugging/sniffer-logs.png)
+![RP2040 Sniffer Logs](spi-frame/sniffer-logs.png)
 
 ---
 
