@@ -4,9 +4,26 @@ Hardware, programmable logic, and low-level C++20 modules
 for a multi-core RISC-V system solving graph k-coloring over a shared,
 integrity-verified SPI memory bus.
 
-**Note** This is a public preview of my engineering thesis project.
+> **Note:** This is a public preview of my engineering thesis project.
 It contains selected hardware files, RTL, C++20 modules, and bus verification captures.
-Full firmware and HIL test suite will be published after the defense.
+Full firmware and tests will be published after the defense.
+
+## Project Status
+
+The custom 4-layer PCBA is assembled and operational, with core bus arbitration, framing, and sniffing verified on hardware:
+
+* **Completed & Verified on Hardware:**
+  * Custom 4-layer PCB design and PCBA assembly
+  * Non-preemptive round-robin SPI bus arbiter in Verilog (`ATF1508ASV` CPLD)
+  * Bare-metal C++20 peripheral drivers and iterative bitmask k-coloring solver (`consteval`-tested)
+  * Master-to-slave SPI framing (CH32V003 -> CH32V203) with 32-bit HalfSipHash MAC authentication
+  * High-speed parallel `MOSI:MISO` bus sniffer on `RP2040` PIO
+* **Currently In Progress:**
+  * Slave response payload generation (MISO) on CH32V203
+  * Multi-agent synchronization for distributed graph k-coloring over shared memory
+  * Hardware fault-injection triggers (`RP2040` + `CPLD`) and automated Python/Pytest HIL test suite
+
+---
 
 ## Project Overview
 
@@ -20,7 +37,7 @@ and RISC-V architecture, handling shared SRAM emulation and frame integrity veri
 and solve a distributed graph k-coloring workload. The CH32V003 shares the same core peripheral
 and register design with its larger sibling, the CH32V203, allowing low-level drivers to be reused across both targets.
 
-### Hardware-in-the-Loop (HIL) & Fault-Injection Platform
+### Sniffing & Fault-Injection Platform
 * **Bus Interconnect & Fault Injection (`Microchip ATF1508ASV CPLD`):** Acts as the central interconnect
 and bus arbiter between all microcontrollers. Routing the bus through a CPLD enables safe hardware fault
 injection by directly manipulating SPI bit states on the fly.
@@ -44,7 +61,7 @@ The hardware is integrated on a custom 4-layer PCB featuring dedicated debug and
 
 | Top 3D Render | Physical HIL Testbed |
 | :---: | :---: |
-| ![PCB Top Render](hardware/3d-top.png) | ![Hardware Setup](hardware/setup-picture.jpg) |
+| <img src="hardware/3d-top.png" alt="PCB Top Render" height="260"> | <img src="hardware/setup-picture.jpg" alt="Hardware Setup" height="260"> |
 
 * **Schematics & PCB Layout:** Full KiCad 9 schematics and 2D/3D board views are available in [`hardware/`](hardware/) (`schematic.pdf`, `pcbnew.png`, `3d-top.png`, `3d-bottom.png`).
 
@@ -80,8 +97,8 @@ Real-time parallel `MOSI:MISO` capture of frames transmitted by all four RISC-V 
 │   ├── schematic.pdf        # Full electrical design schematic
 │   └── setup-picture.jpg    # Picture of the assembled prototype 
 ├── spi-frame
-│   ├── ch32v203-logs.png        # 24 MHz logic analyzer capture of an SPI frame
-│   ├── pulseview-spi-frame.png  # RP2040 PIO sniffer output (parallel MOSI:MISO)
-│   └── sniffer-logs.png         # CH32V203 telemetry log
+│   ├── ch32v203-logs.png        # CH32V203 telemetry log
+│   ├── pulseview-spi-frame.png  # 24 MHz logic analyzer capture of an SPI frame
+│   └── sniffer-logs.png         # RP2040 PIO sniffer output (parallel MOSI:MISO)
 └── LICENSE
-````
+```
