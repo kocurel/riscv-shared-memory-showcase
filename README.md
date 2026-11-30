@@ -8,6 +8,14 @@ integrity-verified SPI memory bus.
 It contains selected hardware files, RTL, C++20 modules, and bus verification captures.
 Full firmware and tests will be published after the defense.
 
+| Top 3D Render | Bottom 3D Render | Physical HIL Testbed |
+| :---: | :---: | :---: |
+| <img src="hardware/3d-top.png" alt="PCB Top Render" height="220"> | <img src="hardware/3d-bottom.png" alt="PCB Bottom Render" height="220"> | <img src="hardware/setup-picture.jpg" alt="Hardware Setup" height="220"> |
+
+- **Schematics & PCB Layout:** Full KiCad 9 schematics and 2D/3D board views are available in [`hardware/`](hardware/) (`schematic.pdf`, `pcbnew.png`, `3d-top.png`, `3d-bottom.png`).
+
+---
+
 ## Project Status
 
 The custom 4-layer PCBA is assembled and operational, with core bus arbitration, framing, and sniffing verified on hardware:
@@ -54,16 +62,6 @@ The hardware is integrated on a custom 4-layer PCB featuring dedicated debug and
 * **SWD + UART interface** for the RP2040
 * **Multiplexed WCH-LinkE interface** capable of flashing all five CH32 microcontrollers with programmable target switching controlled by the RP2040
 * **Dual-channel USB-UART (`CH342F`)** providing isolated telemetry links to both the CH32V203 and the RP2040
-
----
-
-## Hardware & Prototype
-
-| Top 3D Render | Physical HIL Testbed |
-| :---: | :---: |
-| <img src="hardware/3d-top.png" alt="PCB Top Render" height="260"> | <img src="hardware/setup-picture.jpg" alt="Hardware Setup" height="260"> |
-
-* **Schematics & PCB Layout:** Full KiCad 9 schematics and 2D/3D board views are available in [`hardware/`](hardware/) (`schematic.pdf`, `pcbnew.png`, `3d-top.png`, `3d-bottom.png`).
 
 ---
 
