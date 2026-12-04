@@ -29,7 +29,7 @@ The custom 4-layer PCBA is assembled and operational, with core bus arbitration,
 * **Currently In Progress:**
   * Slave response payload generation (MISO) on CH32V203
   * Multi-agent synchronization for distributed graph k-coloring over shared memory
-  * Hardware fault-injection triggers (`RP2040` + `CPLD`) and automated Python/Pytest HIL test suite
+  * Hardware fault-injection triggers (`RP2040` + `CPLD`) and automated Python/Pytest test suite
 
 ---
 
