@@ -8,7 +8,7 @@ integrity-verified SPI memory bus.
 It contains selected hardware files, RTL, C++20 modules, and bus verification captures.
 Full firmware and tests will be published after the defense.
 
-| Top 3D Render | Bottom 3D Render | Physical HIL Testbed |
+| Top 3D Render | Bottom 3D Render | Assembler Prototype |
 | :---: | :---: | :---: |
 | <img src="hardware/3d-top.png" alt="PCB Top Render" height="220"> | <img src="hardware/3d-bottom.png" alt="PCB Bottom Render" height="220"> | <img src="hardware/setup-picture.jpg" alt="Hardware Setup" height="220"> |
 
