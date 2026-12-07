@@ -67,16 +67,18 @@ The hardware is integrated on a custom 4-layer PCB featuring dedicated debug and
 ---
 
 ## Verification
-
 ### Physical Layer & Framing (`PulseView` @ 24 MHz)
 Captured SPI transaction showing command header (`0x18`), payload length (`0x0E`), ASCII payload (`"Hello there!"`), and a 32-bit integrity tag (`2A 2F F4 7D`):
 
 ![PulseView SPI Frame](spi-frame/pulseview-spi-frame.png)
 
-### SPI Bus Sniffer (`RP2040` PIO @ 2 Mbps)
-Real-time parallel `MOSI:MISO` capture of frames transmitted by all four RISC-V agents over the shared SPI bus, each authenticated with a 32-bit HalfSipHash MAC:
+### End-to-End Bus Sniffing & Memory Telemetry (`RP2040` PIO + `CH32V203`)
+Synchronized split-view capture correlating physical bus traffic with memory controller telemetry in real time:
+- **Left (`RP2040` PIO):** Parallel `MOSI:MISO` bus capture showing MAC-authenticated log and write transactions (`0x08`, `0x09`)
+followed by a read transaction (`0x0A`) with `0xFE` sync-token turnaround returning an incrementing 32-bit counter (`0x00000785`, `0x00000786`, ...).
+- **Right (`CH32V203`):** Isolated UART telemetry confirming MAC verification and matching shared-memory operations (`Write0x00000785`, `Read0x00000785`).
 
-![RP2040 Sniffer Logs](spi-frame/sniffer-logs.png)
+![RP2040 Sniffer and CH32V203 Telemetry](spi-frame/read-write.png)
 
 ---
 
@@ -87,6 +89,7 @@ Real-time parallel `MOSI:MISO` capture of frames transmitted by all four RISC-V 
 ├── cpp
 │   ├── coloring.hpp     # Iterative k-coloring solver with consteval unit tests
 │   └── gpio.hpp         # Compile-time C++20 GPIO driver
+│   └── main.cpp         # Memory controller entry point and main loop
 ├── verilog
 │   └── arbiter.v        # Non-preemptive round-robin CPLD bus arbiter
 ├── pio
@@ -100,6 +103,7 @@ Real-time parallel `MOSI:MISO` capture of frames transmitted by all four RISC-V 
 ├── spi-frame
 │   ├── ch32v203-logs.png        # CH32V203 telemetry log
 │   ├── pulseview-spi-frame.png  # 24 MHz logic analyzer capture of an SPI frame
+│   ├── read-write.png           # SPI read and write operations
 │   └── sniffer-logs.png         # RP2040 PIO sniffer output (parallel MOSI:MISO)
 └── LICENSE
 ```
