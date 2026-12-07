@@ -26,8 +26,9 @@ The custom 4-layer PCBA is assembled and operational, with core bus arbitration,
   * Bare-metal C++20 peripheral drivers and iterative bitmask k-coloring solver (`consteval`-tested)
   * Master-to-slave SPI framing (CH32V003 -> CH32V203) with 32-bit HalfSipHash MAC authentication
   * High-speed parallel `MOSI:MISO` bus sniffer on `RP2040` PIO
+  * Bidirectional SPI read/write framing with `0xFE` sync-token turnaround to decouple MISO reads from slave execution jitter
 * **Currently In Progress:**
-  * Slave response payload generation (MISO) on CH32V203
+  * HalfSipHash MAC signing for slave read responses
   * Multi-agent synchronization for distributed graph k-coloring over shared memory
   * Hardware fault-injection triggers (`RP2040` + `CPLD`) and automated Python/Pytest test suite
 
