@@ -8,14 +8,17 @@
 
 #pragma once
 
+#include <array>
 #include <cstdint>
+#include <span>
 
 namespace coloring::detail {
 
 inline constexpr uint8_t INVALID_COLOR = 0xFF;
-inline constexpr bool check_collision(const uint32_t v, const uint32_t color,
-                                      const uint32_t* adj_matrix,
-                                      const uint8_t* coloring) noexcept {
+inline constexpr bool
+check_collision(const uint32_t v, const uint32_t color,
+                const std::span<const uint32_t> adj_matrix,
+                const std::span<const uint8_t> coloring) noexcept {
     for (uint32_t u = 0; u < v; u++) {
         if ((adj_matrix[v] & (1u << u)) != 0 && color == coloring[u]) {
             return true;
@@ -27,9 +30,11 @@ inline constexpr bool check_collision(const uint32_t v, const uint32_t color,
 
 namespace coloring {
 
-constexpr inline bool solve(const uint32_t* adj_matrix, uint8_t* coloring,
-                            const uint32_t colors, const uint32_t n) noexcept {
-    if (n > 32) {
+constexpr inline bool solve(const std::span<const uint32_t> adj_matrix,
+                            const std::span<uint8_t> coloring,
+                            const uint32_t colors) noexcept {
+    uint32_t n = adj_matrix.size();
+    if (n > 32 || coloring.size() < n || colors == 0) {
         return false;
     }
     for (uint32_t i = 0; i < n; i++) {
@@ -73,7 +78,7 @@ namespace coloring::test {
 template <uint32_t N>
 struct Graph {
     static constexpr uint32_t size = N;
-    uint32_t adj_matrix[N];
+    std::array<uint32_t, N> adj_matrix;
 };
 
 inline constexpr Graph<3> k3{{
@@ -89,9 +94,13 @@ inline constexpr Graph<4> p4_backtrack{{
     0x06  // D -> B, C
 }};
 
-inline consteval bool is_valid(const uint32_t* adj_matrix,
-                               const uint8_t* coloring, const uint32_t n,
+inline consteval bool is_valid(const std::span<const uint32_t> adj_matrix,
+                               const std::span<const uint8_t> coloring,
                                const uint32_t colors) {
+    uint32_t n = adj_matrix.size();
+    if (coloring.size() < n) {
+        return false;
+    }
     for (uint32_t v = 0; v < n; v++) {
         if (coloring[v] >= colors) {
             return false;
@@ -110,43 +119,41 @@ inline consteval bool is_valid(const uint32_t* adj_matrix,
 inline consteval bool test_coloring_sat_p4_backtrack() {
     constexpr uint32_t colors = 2;
     uint8_t coloring[p4_backtrack.size]{};
-    return solve(p4_backtrack.adj_matrix, coloring, colors,
-                 p4_backtrack.size) &&
-           is_valid(p4_backtrack.adj_matrix, coloring, p4_backtrack.size,
-                    colors);
+    return solve(p4_backtrack.adj_matrix, coloring, colors) &&
+           is_valid(p4_backtrack.adj_matrix, coloring, colors);
 }
 
 inline consteval bool test_coloring_unsat_k3() {
     constexpr uint32_t colors = 2;
     uint8_t coloring[k3.size]{};
-    return !solve(k3.adj_matrix, coloring, colors, k3.size);
+    return !solve(k3.adj_matrix, coloring, colors);
 }
 
 inline consteval bool test_coloring_sat_k3() {
     constexpr uint32_t colors = 3;
     uint8_t coloring[k3.size]{};
-    return solve(k3.adj_matrix, coloring, colors, k3.size) &&
-           is_valid(k3.adj_matrix, coloring, k3.size, colors);
+    return solve(k3.adj_matrix, coloring, colors) &&
+           is_valid(k3.adj_matrix, coloring, colors);
 }
 
 inline consteval bool test_is_valid_k3() {
     constexpr uint8_t coloring[k3.size]{0, 1, 2};
-    return is_valid(k3.adj_matrix, coloring, k3.size, 3);
+    return is_valid(k3.adj_matrix, coloring, 3);
 }
 
 inline consteval bool test_is_valid_k3_collision() {
     constexpr uint8_t coloring[k3.size]{0, 1, 0};
-    return !is_valid(k3.adj_matrix, coloring, k3.size, 3);
+    return !is_valid(k3.adj_matrix, coloring, 3);
 }
 
 inline consteval bool test_is_valid_p4_color_oob() {
     constexpr uint8_t coloring[p4_backtrack.size]{0, 1, 2, 0};
-    return !is_valid(p4_backtrack.adj_matrix, coloring, p4_backtrack.size, 2);
+    return !is_valid(p4_backtrack.adj_matrix, coloring, 2);
 }
 
 inline consteval bool test_is_valid_p4_color() {
     constexpr uint8_t coloring[p4_backtrack.size]{0, 1, 1, 0};
-    return is_valid(p4_backtrack.adj_matrix, coloring, p4_backtrack.size, 2);
+    return is_valid(p4_backtrack.adj_matrix, coloring, 2);
 }
 
 static_assert(test_is_valid_k3(), "Validation function false negative");
