@@ -32,16 +32,26 @@ namespace coloring {
 
 constexpr inline bool solve(const std::span<const uint32_t> adj_matrix,
                             const std::span<uint8_t> coloring,
-                            const uint32_t colors) noexcept {
+                            const uint32_t colors,
+                            const uint32_t start = 0) noexcept {
     uint32_t n = adj_matrix.size();
-    if (n > 32 || coloring.size() < n || colors == 0) {
+    if (n > 32 || coloring.size() < n || colors == 0 || start > n) {
         return false;
     }
-    for (uint32_t i = 0; i < n; i++) {
+
+    // verify the prefix
+    for (uint32_t p = 0; p < start; p++) {
+        if (coloring[p] >= colors ||
+            detail::check_collision(p, coloring[p], adj_matrix, coloring)) {
+            return false;
+        }
+    }
+
+    for (uint32_t i = start; i < n; i++) {
         coloring[i] = detail::INVALID_COLOR;
     }
 
-    uint32_t v = 0;
+    uint32_t v = start;
     while (v < n) {
         // INVALID_COLOR (0xFF) wraps around to 0 on unsigned + 1
         uint8_t next_color = coloring[v] + 1;
@@ -61,7 +71,7 @@ constexpr inline bool solve(const std::span<const uint32_t> adj_matrix,
 
         bool dead_end = (coloring[v] == detail::INVALID_COLOR);
         if (dead_end) {
-            if (v == 0) {
+            if (v == start) {
                 return false;
             }
             v--;
@@ -155,6 +165,22 @@ inline consteval bool test_is_valid_p4_color() {
     constexpr uint8_t coloring[p4_backtrack.size]{0, 1, 1, 0};
     return is_valid(p4_backtrack.adj_matrix, coloring, 2);
 }
+inline consteval bool test_coloring_prefix_invalid() {
+    constexpr uint32_t colors = 2;
+    uint8_t coloring[p4_backtrack.size]{0, 0, 0, 0};
+    return !solve(p4_backtrack.adj_matrix, coloring, colors, 3);
+}
+
+inline consteval bool test_coloring_prefix_valid() {
+    constexpr uint32_t colors = 2;
+    uint8_t coloring[p4_backtrack.size]{0, 1, 1, 0};
+    return solve(p4_backtrack.adj_matrix, coloring, colors, 3) &&
+           is_valid(p4_backtrack.adj_matrix, coloring, colors);
+}
+
+static_assert(test_coloring_prefix_invalid(),
+              "Solver accepted conflicting prefix");
+static_assert(test_coloring_prefix_valid(), "Solver rejected valid prefix");
 
 static_assert(test_is_valid_k3(), "Validation function false negative");
 static_assert(test_is_valid_k3_collision(),
