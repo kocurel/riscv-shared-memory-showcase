@@ -3,7 +3,7 @@
 // CH32V203 Memory Controller main.cpp
 // Showcases the project's file structure and the use of my
 // minimal HAL implementation
-
+ 
 #include "bsp/clocks.hpp"
 #include "bsp/pins.hpp"
 #include "bsp/reset.hpp"
@@ -17,6 +17,7 @@
 #include "drivers/mcu/systick.hpp"
 #include "drivers/mcu/timer2.hpp"
 #include "drivers/mcu/uart.hpp"
+#include "drivers/session_timer.hpp"
 #include "drivers/shared_mem.hpp"
 #include "drivers/spi_protocol.hpp"
 #include "drivers/status_led.hpp"
@@ -60,7 +61,7 @@ int main() {
     uart::puth32(reset_flags);
     uart::putc('\n');
     uart::flush();
-    
+
     shared_mem::clear_shared_mem();
 
     systick::delay_ms(100);
@@ -77,5 +78,40 @@ int main() {
             }
         }
         uart::flush();
+        auto state = shared_mem::get_state();
+        uint32_t ticks_elapsed, us;
+        switch (state) {
+        case shared_mem::State::Done:
+            agents::halt();
+            ticks_elapsed = systick::ticks() - session_timer::session_start_ticks;
+            us            = systick::ticks_to_us(ticks_elapsed);
+            shared_mem::set_state(shared_mem::State::Idle);
+            for (uint32_t i = 0; i < 32; i++) {
+                if (auto res = shared_mem::get_result(i)) {
+                    uart::puth8x(static_cast<uint8_t>(res.value()));
+                    uart::putc(' ');
+                }
+            }
+            uart::putc('\n');
+            uart::write("Solution found\n");
+            uart::write("Time elapsed (us): ");
+            uart::puth32(us);
+            uart::putc('\n');
+            uart::flush();
+            break;
+        case shared_mem::State::Exhausted:
+            agents::halt();
+            ticks_elapsed = systick::ticks() - session_timer::session_start_ticks;
+            us            = systick::ticks_to_us(ticks_elapsed);
+            shared_mem::set_state(shared_mem::State::Idle);
+            uart::write("No solution\n");
+            uart::write("Time elapsed (us): ");
+            uart::puth32(us);
+            uart::putc('\n');
+            uart::flush();
+            break;
+        default:
+            break;
+        }
     }
 }
