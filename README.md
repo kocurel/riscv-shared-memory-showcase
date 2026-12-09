@@ -87,9 +87,11 @@ followed by a read transaction (`0x0A`) with `0xFE` sync-token turnaround return
 ```text
 .
 ├── cpp
-│   ├── coloring.hpp     # Iterative k-coloring solver with consteval unit tests
-│   └── gpio.hpp         # Compile-time C++20 GPIO driver
-│   └── main.cpp         # Memory controller entry point and main loop
+│   ├── coloring.hpp            # Iterative k-coloring solver with consteval unit tests
+│   ├── halfsiphash.hpp         # HalfSipHash-2-4-32 MAC with consteval vector tests
+│   ├── vector_halfsiphash.hpp  # Official HalfSipHash-2-4-32 reference test vectors
+│   ├── gpio.hpp                # Compile-time C++20 GPIO driver
+│   └── main.cpp                # Memory controller entry point and main loop
 ├── verilog
 │   └── arbiter.v        # Non-preemptive round-robin CPLD bus arbiter
 ├── pio
